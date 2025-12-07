@@ -10,7 +10,7 @@ export const login = async (req: express.Request, res: express.Response) => {
         if(!email || !password)
             return res.sendStatus(400);
 
-        const user = await getUserByEmail(email).select('+authentication.salt + authentication.password');
+        const user = await getUserByEmail(email).select('+authentication.salt + authentication.password +authentication.sessionToken');
 
         if(!user)
             return res.sendStatus(403);
@@ -21,10 +21,11 @@ export const login = async (req: express.Request, res: express.Response) => {
             return res.sendStatus(403);
         }
 
-        const salt = random()
-        user.authentication.sessionToken = authentication(salt, user._id.toString())
-
-        await user.save()
+        if(!user.authentication.sessionToken){
+            const salt = random()
+            user.authentication.sessionToken = authentication(salt, user._id.toString())
+            await user.save()
+        }
 
         res.cookie("PROD-APP-AUTH", user.authentication.sessionToken, {
             httpOnly: true,    // Evita acceso desde JS

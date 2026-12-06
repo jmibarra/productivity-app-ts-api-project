@@ -36,7 +36,9 @@ if (!databaseUrl) {
 }
 
 mongoose.Promise = Promise;
-mongoose.connect(databaseUrl);
+mongoose.connect(databaseUrl, {
+    dbName: 'productivity-app',
+});
 mongoose.connection.on('error', (error: Error) => console.log(error));
 
 app.use('/', router())

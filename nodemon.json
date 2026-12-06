@@ -1,5 +1,0 @@
-{
-    "watch": ["scr"],
-    "ext": ".ts,.js",
-    "exec": "ts-node ./scr/index.ts"
-}

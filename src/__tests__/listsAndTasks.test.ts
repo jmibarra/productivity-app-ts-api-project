@@ -87,4 +87,59 @@ describe('Lists & Tasks API', () => {
             .set('Authorization', `Bearer ${owner.accessToken}`);
         expect(notFoundRes.status).toBe(404);
     });
+
+    it('soporta carpetas de listas, reordenamiento/movimiento masivo y desvincula listas al borrar carpeta', async () => {
+        const { accessToken } = await registerMobileUser('folders@example.com');
+        const authHeader = `Bearer ${accessToken}`;
+
+        const folder1Res = await request(app)
+            .post('/list-folders')
+            .set('Authorization', authHeader)
+            .send({ name: 'Trabajo', color: '#2563EB' });
+        expect(folder1Res.status).toBe(201);
+
+        const folder2Res = await request(app)
+            .post('/list-folders')
+            .set('Authorization', authHeader)
+            .send({ name: 'Personal', color: '#16A34A' });
+        expect(folder2Res.status).toBe(201);
+
+        const listARes = await request(app)
+            .post('/lists')
+            .set('Authorization', authHeader)
+            .send({ name: 'Backend', folder: folder1Res.body._id });
+        expect(listARes.status).toBe(201);
+        expect(listARes.body.folder).toBe(folder1Res.body._id);
+
+        const listBRes = await request(app)
+            .post('/lists')
+            .set('Authorization', authHeader)
+            .send({ name: 'Compras' });
+        expect(listBRes.status).toBe(201);
+        expect(listBRes.body.folder).toBeNull();
+
+        const reorderRes = await request(app)
+            .put('/lists/reorder')
+            .set('Authorization', authHeader)
+            .send({
+                items: [
+                    { id: listBRes.body._id, order: 0, folder: folder2Res.body._id },
+                    { id: listARes.body._id, order: 1, folder: folder2Res.body._id },
+                ],
+            });
+        expect(reorderRes.status).toBe(200);
+        expect(reorderRes.body[0]._id).toBe(listBRes.body._id);
+        expect(reorderRes.body[0].folder).toBe(folder2Res.body._id);
+        expect(reorderRes.body[1]._id).toBe(listARes.body._id);
+        expect(reorderRes.body[1].folder).toBe(folder2Res.body._id);
+
+        const deleteFolderRes = await request(app)
+            .delete(`/list-folders/${folder2Res.body._id}`)
+            .set('Authorization', authHeader);
+        expect(deleteFolderRes.status).toBe(204);
+
+        const listsAfterDelete = await request(app).get('/lists').set('Authorization', authHeader);
+        expect(listsAfterDelete.status).toBe(200);
+        expect(listsAfterDelete.body.every((item: { folder: string | null }) => item.folder === null)).toBe(true);
+    });
 });

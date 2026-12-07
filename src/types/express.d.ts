@@ -19,6 +19,7 @@ declare module 'express-serve-static-core' {
         note?: HydratedDocument<Record<string, any>>;
         task?: HydratedDocument<Record<string, any>>;
         list?: HydratedDocument<Record<string, any>>;
+        folder?: HydratedDocument<Record<string, any>>;
         habit?: HydratedDocument<Habit>;
     }
 }

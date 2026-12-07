@@ -2,6 +2,7 @@ import express from 'express';
 import { AppError } from '../helpers/errors';
 import { deleteUserById, serializeUser, updateUserById } from '../db/users';
 import { deleteSessionsByUserId } from '../db/sessions';
+import { deleteFoldersByCreator } from '../db/tasks/folders';
 import { deleteListsByCreator } from '../db/tasks/lists';
 import { deleteTasksByCreator } from '../db/tasks/tasks';
 import { deleteNotesByCreator } from '../db/notes';
@@ -39,6 +40,7 @@ export const deleteUser = async (req: express.Request, res: express.Response, ne
             deleteHabitsByCreator(id),
             deleteTasksByCreator(id),
             deleteListsByCreator(id),
+            deleteFoldersByCreator(id),
             deleteNotesByCreator(id),
             deleteSessionsByUserId(id),
         ]);

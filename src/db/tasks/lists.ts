@@ -5,6 +5,7 @@ export interface ListDocument extends Document {
     name: string;
     icon?: string;
     color?: string;
+    folder?: Types.ObjectId | null;
     creator: string;
     order: number;
     createdAt: Date;
@@ -16,6 +17,7 @@ const ListSchema = new mongoose.Schema<ListDocument>(
         name: { type: String, required: true },
         icon: { type: String },
         color: { type: String },
+        folder: { type: mongoose.Schema.Types.ObjectId, ref: 'ListFolder', default: null },
         creator: { type: String, required: true, index: true },
         order: { type: Number, default: 1 },
     },
@@ -31,6 +33,30 @@ export const deleteListById = (listId: string) => ListModel.findByIdAndDelete(li
 export const updateListById = (listId: string, values: Record<string, unknown>) =>
     ListModel.findByIdAndUpdate(listId, values, { new: true });
 export const deleteListsByCreator = (creatorId: string) => ListModel.deleteMany({ creator: creatorId });
+export const unassignFolderFromLists = (folderId: string) =>
+    ListModel.updateMany({ folder: folderId }, { $set: { folder: null } });
+
+/**
+ * Actualiza masivamente orden y carpeta destino de las listas del usuario autenticado.
+ */
+export const reorderListsBulk = (
+    creatorId: string,
+    items: Array<{ id: string; order: number; folder: string | null }>
+) => {
+    const operations = items.map((item) => ({
+        updateOne: {
+            filter: { _id: new mongoose.Types.ObjectId(item.id), creator: creatorId },
+            update: {
+                $set: {
+                    order: item.order,
+                    folder: item.folder ? new mongoose.Types.ObjectId(item.folder) : null,
+                },
+            },
+        },
+    }));
+
+    return ListModel.bulkWrite(operations);
+};
 
 /**
  * Obtiene el siguiente valor de orden para una nueva lista del creador.

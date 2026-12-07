@@ -15,9 +15,11 @@ describe('Notes API', () => {
                 content: '# Título\n\n- Punto 1',
                 color: '#DBEAFE',
                 favorite: true,
+                date: '2026-12-20',
             });
         expect(createRes.status).toBe(201);
         expect(createRes.body.content).toContain('# Título');
+        expect(createRes.body.date).toContain('2026-12-20');
 
         const listRes = await request(app).get('/notes').set('Authorization', `Bearer ${owner.accessToken}`);
         expect(listRes.status).toBe(200);
@@ -38,9 +40,10 @@ describe('Notes API', () => {
         const updateRes = await request(app)
             .patch(`/notes/${createRes.body._id}`)
             .set('Authorization', `Bearer ${owner.accessToken}`)
-            .send({ title: 'Ideas actualizadas', favorite: false });
+            .send({ title: 'Ideas actualizadas', favorite: false, date: null });
         expect(updateRes.status).toBe(200);
         expect(updateRes.body.title).toBe('Ideas actualizadas');
+        expect(updateRes.body.date).toBeNull();
 
         const deleteRes = await request(app)
             .delete(`/notes/${createRes.body._id}`)

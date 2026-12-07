@@ -7,6 +7,7 @@ export interface NoteDocument extends Document {
     favorite: boolean;
     color: string;
     creator: string;
+    date?: Date | null;
     labels?: string[];
     createdAt: Date;
     updatedAt: Date;
@@ -19,6 +20,7 @@ const NotesSchema = new mongoose.Schema<NoteDocument>(
         favorite: { type: Boolean, required: true, default: false },
         color: { type: String, required: true, default: '#FEF9C3' },
         creator: { type: String, required: true, index: true },
+        date: { type: Date, default: null },
         labels: { type: [String] },
     },
     { timestamps: true }

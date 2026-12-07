@@ -12,6 +12,7 @@ export const createNoteBodySchema = z.object({
     content: z.string().max(20000).default(''),
     favorite: z.boolean().default(false),
     color: z.enum(NOTE_PALETTE_COLORS).default('#FEF9C3'),
+    date: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().nullable(),
     labels: z.array(z.string().trim()).optional(),
 });
 
@@ -21,6 +22,7 @@ export const updateNoteBodySchema = z
         content: z.string().max(20000).optional(),
         favorite: z.boolean().optional(),
         color: z.enum(NOTE_PALETTE_COLORS).optional(),
+        date: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().nullable(),
         labels: z.array(z.string().trim()).optional(),
     })
     .refine((data) => Object.keys(data).length > 0, {
